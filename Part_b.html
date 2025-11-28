@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Lab 7 - Part B</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 40px;
+            background: #f5f5f5;
+        }
+        #container {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            width: 600px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        .result {
+            margin-bottom: 15px;
+            padding: 10px;
+            background: #eef;
+            border-radius: 8px;
+        }
+        button {
+            padding: 10px 20px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        button:hover {
+            background: #0056c7;
+        }
+    </style>
+</head>
+<body>
+
+<div id="container">
+    <h1>Lab 7 - Part B</h1>
+    <p>This page performs 4 API calls in sequence using Fetch API.</p>
+
+    <button onclick="runAPIs()">Run All API Calls</button>
+
+    <div class="result" id="ipResult">IP Address: ...</div>
+    <div class="result" id="locationResult">Location: ...</div>
+    <div class="result" id="weatherIPResult">Weather from IP: ...</div>
+    <div class="result" id="weatherCityResult">Weather from City: ...</div>
+</div>
+
+<script>
+const weatherCodes = {
+    0: "Clear sky",
+    1: "Mainly clear",
+    2: "Partly cloudy",
+    3: "Overcast",
+    45: "Fog",
+    48: "Depositing rime fog",
+    51: "Light drizzle",
+    53: "Moderate drizzle",
+    55: "Dense drizzle",
+    56: "Light freezing drizzle",
+    57: "Dense freezing drizzle",
+    61: "Slight rain",
+    63: "Moderate rain",
+    65: "Heavy rain",
+    71: "Slight snow",
+    73: "Moderate snow",
+    75: "Heavy snow",
+    80: "Rain showers",
+    81: "Moderate rain showers",
+    82: "Heavy rain showers",
+    95: "Thunderstorm",
+    96: "Thunderstorm with hail"
+};
+
+async function runAPIs() {
+    try {
+        const ipRes = await fetch("https://api.ipify.org?format=json");
+        const ipData = await ipRes.json();
+        const userIP = ipData.ip;
+        document.getElementById("ipResult").textContent = "IP Address: " + userIP;
+
+        const locRes = await fetch(`https://ipapi.co/${userIP}/json/`);
+        const locData = await locRes.json();
+
+        document.getElementById("locationResult").textContent =
+            `Location: ${locData.city}, ${locData.region}, ${locData.country_name}`;
+
+        const lat = locData.latitude;
+        const lon = locData.longitude;
+
+        const weatherIP = await fetch(
+            `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true`
+        ).then(r => r.json());
+
+        const tempIP = weatherIP.current_weather.temperature;
+        const codeIP = weatherIP.current_weather.weathercode;
+        const descIP = weatherCodes[codeIP] || "Unknown";
+
+        document.getElementById("weatherIPResult").textContent =
+            `Weather from IP: ${tempIP}°C, ${descIP}`;
+
+        const weatherCity = await fetch(
+            `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true`
+        ).then(r => r.json());
+
+        const tempCity = weatherCity.current_weather.temperature;
+        const codeCity = weatherCity.current_weather.weathercode;
+        const descCity = weatherCodes[codeCity] || "Unknown";
+
+        document.getElementById("weatherCityResult").textContent =
+            `Weather from City: ${tempCity}°C, ${descCity}`;
+
+    } catch (err) {
+        console.error("Error occurred:", err);
+    }
+}
+</script>
+
+</body>
+</html>
